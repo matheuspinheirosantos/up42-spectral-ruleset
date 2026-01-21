@@ -2,9 +2,9 @@ import { DiagnosticSeverity } from '@stoplight/types';
 import { loadOpenApiSpec, lint } from './helpers';
 
 describe('SHOULD prefer standard media type name application/json [172]', () => {
-  test('Detect non-standard media type name', async () => {
+  test('should report warning when using non-standard media type name', async () => {
     const openApi = await loadOpenApiSpec('base-openapi.yml');
-    openApi.paths['/example'].get.responses['200'].content = {
+    openApi.paths['/v2/example'].get.responses['200'].content = {
       'application/x.zalando.cart+json': {
         schema: { type: 'object' },
       },
@@ -15,13 +15,13 @@ describe('SHOULD prefer standard media type name application/json [172]', () => 
         code: 'should-prefer-standard-media-type-names',
         message: 'Custom media types should only be used for versioning',
         severity: DiagnosticSeverity.Warning,
-        path: ['paths', '/example', 'get', 'responses', '200', 'content', 'application/x.zalando.cart+json'],
+        path: ['paths', '/v2/example', 'get', 'responses', '200', 'content', 'application/x.zalando.cart+json'],
       }),
     ]);
   });
-  test('Allow application/json, application/problem+json, and versioned media type names', async () => {
+  test('should pass when using standard or versioned media type names', async () => {
     const openApi = await loadOpenApiSpec('base-openapi.yml');
-    openApi.paths['/example'].get.responses = {
+    openApi.paths['/v2/example'].get.responses = {
       '200': {
         content: {
           'application/json': {

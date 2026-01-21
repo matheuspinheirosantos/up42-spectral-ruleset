@@ -7,7 +7,7 @@ import * as fs from 'fs';
 import { bundleAndLoadRuleset } from '@stoplight/spectral-ruleset-bundler/with-loader';
 import { fetch } from '@stoplight/spectral-runtime';
 
-export async function lint(openApi: OpenApiSpec, flavor: 'zalando' | 'baloise' = 'zalando'): Promise<IRuleResult[]> {
+export async function lint(openApi: OpenApiSpec, flavor: 'up42' = 'up42'): Promise<IRuleResult[]> {
   const resolver = process.env.http_proxy
     ? {
         resolver: createHttpAndFileResolver({ agent: new ProxyAgent() }),

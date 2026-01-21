@@ -2,15 +2,15 @@ import { DiagnosticSeverity } from '@stoplight/types';
 import { loadOpenApiSpec, lint } from './helpers';
 
 describe('MUST use standard formats for date and time properties [169]', () => {
-  test('Providing an example should not warn', async () => {
+  test('should pass when date-time property has an example', async () => {
     const openApi = await loadOpenApiSpec('base-openapi.yml');
     const result = await lint(openApi);
     expect(result).toEqual([]);
   });
 
-  test('Not providing an example should warn', async () => {
+  test('should report warning when date-time property lacks an example', async () => {
     const openApi = await loadOpenApiSpec('base-openapi.yml');
-    delete openApi.paths['/example'].patch.requestBody.content['application/json'].schema.properties.rule169.example;
+    delete openApi.paths['/v2/example'].patch.requestBody.content['application/json'].schema.properties.rule169.example;
     const result = await lint(openApi);
     expect(result).toEqual([
       expect.objectContaining({
@@ -21,11 +21,11 @@ describe('MUST use standard formats for date and time properties [169]', () => {
     ]);
   });
 
-  test('Not providing an example in a nested structure should warn', async () => {
+  test('should report warning when nested date-time property lacks an example', async () => {
     const openApi = await loadOpenApiSpec('base-openapi.yml');
 
-    openApi.paths['/example'].patch.requestBody.content['application/json'].schema.properties = {
-      ...openApi.paths['/example'].patch.requestBody.content['application/json'].schema.properties,
+    openApi.paths['/v2/example'].patch.requestBody.content['application/json'].schema.properties = {
+      ...openApi.paths['/v2/example'].patch.requestBody.content['application/json'].schema.properties,
       rule169nested: {
         type: 'object',
         properties: {
@@ -48,12 +48,12 @@ describe('MUST use standard formats for date and time properties [169]', () => {
   });
 
   test.each(['date-time', 'date', 'time', 'duration', 'period'])(
-    'Not providing an example for format %s should warn',
+    'should report warning when %s format property lacks an example',
     async (format) => {
       const openApi = await loadOpenApiSpec('base-openapi.yml');
 
-      openApi.paths['/example'].patch.requestBody.content['application/json'].schema.properties = {
-        ...openApi.paths['/example'].patch.requestBody.content['application/json'].schema.properties,
+      openApi.paths['/v2/example'].patch.requestBody.content['application/json'].schema.properties = {
+        ...openApi.paths['/v2/example'].patch.requestBody.content['application/json'].schema.properties,
         rule169format: {
           type: 'string',
           format,
@@ -71,9 +71,9 @@ describe('MUST use standard formats for date and time properties [169]', () => {
     },
   );
 
-  test('Not using UTC should warn', async () => {
+  test('should report warning when date-time example is not in UTC format', async () => {
     const openApi = await loadOpenApiSpec('base-openapi.yml');
-    openApi.paths['/example'].patch.requestBody.content['application/json'].schema.properties.rule169.example =
+    openApi.paths['/v2/example'].patch.requestBody.content['application/json'].schema.properties.rule169.example =
       '2015-05-28T14:07:17+00:00';
     const result = await lint(openApi);
     expect(result).toEqual([

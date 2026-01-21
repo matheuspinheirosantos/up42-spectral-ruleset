@@ -2,9 +2,9 @@ import { DiagnosticSeverity } from '@stoplight/types';
 import { loadOpenApiSpec, lint } from './helpers';
 
 describe('SHOULD prefer hyphenated-pascal-case for HTTP header fields [132]', () => {
-  test('Detect invalid character in header parameter', async () => {
+  test('should report warning when header parameter is not Hyphenated-Pascal-Case', async () => {
     const openApi = await loadOpenApiSpec('base-openapi.yml');
-    openApi.paths['/example'].get.parameters[2].name = 'InvalidHeaderParamName';
+    openApi.paths['/v2/example'].get.parameters[2].name = 'InvalidHeaderParamName';
     const result = await lint(openApi);
     expect(result).toEqual([
       expect.objectContaining({
@@ -14,7 +14,7 @@ describe('SHOULD prefer hyphenated-pascal-case for HTTP header fields [132]', ()
       }),
     ]);
   });
-  test('Detect invalid character in referenced header parameter', async () => {
+  test('should report warning when referenced header parameter is not Hyphenated-Pascal-Case', async () => {
     const openApi = await loadOpenApiSpec('base-openapi.yml');
     openApi.components.parameters.HeaderParamComponent.name = 'InvalidHeaderParamName';
     const result = await lint(openApi);

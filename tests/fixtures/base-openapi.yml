@@ -1,7 +1,6 @@
 openapi: 3.0.0
 info:
   x-api-id: d0184f38-b98d-11e7-9c56-68f728c1ba70
-  x-audience: company-internal
   version: 1.0.0
   title: API Title
   description: My fancy API
@@ -17,14 +16,14 @@ tags:
 servers:
   - url: https://example.com
 paths:
-  /example:
+  /v2/example:
     get:
       description: get an example
       operationId: get-example
       tags: [foo]
       parameters:
         - in: query
-          name: test
+          name: testParam
           schema:
             type: integer
             format: int32
@@ -35,8 +34,6 @@ paths:
             type: integer
             format: int32
         - $ref: '#/components/parameters/HeaderParamComponent'
-        - $ref: '#/components/parameters/HeaderB3TraceId'
-        - $ref: '#/components/parameters/HeaderB3SpanId'
       responses:
         '200':
           description: ok
@@ -104,7 +101,7 @@ components:
   parameters:
     QueryParamComponent:
       in: query
-      name: param
+      name: queryParam
       schema:
         type: integer
     HeaderParamComponent:
@@ -112,24 +109,6 @@ components:
       name: Header-Param-From-Component
       schema:
         type: integer
-    HeaderB3TraceId:
-      in: header
-      name: X-B3-TraceId
-      required: true
-      schema:
-        type: string
-    HeaderB3SpanId:
-      in: header
-      name: X-B3-SpanId
-      required: false
-      schema:
-        type: string
-    HeaderW3cTraceparent:
-      in: header
-      name: traceparent
-      required: true
-      schema:
-        type: string
   schemas:
     Example:
       type: object

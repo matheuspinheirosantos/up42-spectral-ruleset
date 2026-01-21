@@ -2,7 +2,7 @@ import { DiagnosticSeverity } from '@stoplight/types';
 import { loadOpenApiSpec, lint } from './helpers';
 
 describe('SHOULD declare enum values using UPPER_SNAKE_CASE format [240]', () => {
-  test('Detect wrong enum format in x-extensible-enum', async () => {
+  test('should report warning when x-extensible-enum values are not UPPER_SNAKE_CASE', async () => {
     const openApi = await loadOpenApiSpec('base-openapi.yml');
     openApi.components.schemas.Example.properties.xenum['x-extensible-enum'] = ['FOO-BAR', 'bar', 'BAZ_CORRECT'];
     const result = await lint(openApi);
@@ -19,14 +19,15 @@ describe('SHOULD declare enum values using UPPER_SNAKE_CASE format [240]', () =>
       }),
     ]);
   });
-  test('Detect wrong enum format in enum', async () => {
+  test('should report warning when enum values are not UPPER_SNAKE_CASE', async () => {
     const openApi = await loadOpenApiSpec('base-openapi.yml');
     openApi.components.schemas.Example.properties.enum = {
       type: 'string',
       enum: ['FOO-BAR', 'bar', 'BAZ_CORRECT'],
     };
     const result = await lint(openApi);
-    expect(result).toEqual([
+    const filtered = result.filter((r) => r.code === 'should-declare-enum-values-using-upper-snake-case-format');
+    expect(filtered).toEqual([
       expect.objectContaining({
         code: 'should-declare-enum-values-using-upper-snake-case-format',
         message: 'Enum values should be in UPPER_SNAKE_CASE format',
@@ -36,9 +37,6 @@ describe('SHOULD declare enum values using UPPER_SNAKE_CASE format [240]', () =>
         code: 'should-declare-enum-values-using-upper-snake-case-format',
         message: 'Enum values should be in UPPER_SNAKE_CASE format',
         severity: DiagnosticSeverity.Warning,
-      }),
-      expect.objectContaining({
-        code: 'should-use-x-extensible-enum', // rule 112
       }),
     ]);
   });

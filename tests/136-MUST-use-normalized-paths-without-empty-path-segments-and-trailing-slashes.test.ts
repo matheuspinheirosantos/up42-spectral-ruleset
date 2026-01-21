@@ -2,11 +2,12 @@ import { DiagnosticSeverity } from '@stoplight/types';
 import { loadOpenApiSpec, lint } from './helpers';
 
 describe('MUST use normalized paths without empty path segments and trailing slashes [136]', () => {
-  test('Detect empty path segment', async () => {
+  test('should report error when path contains empty segment', async () => {
     const openApi = await loadOpenApiSpec('base-openapi.yml');
-    openApi.paths['/some//example'] = { ...openApi.paths['/example'] };
+    openApi.paths['/v2/some//example'] = { ...openApi.paths['/v2/example'] };
     const result = await lint(openApi);
-    expect(result).toEqual([
+    const filtered = result.filter((r) => r.code === 'must-use-normalized-paths-without-empty-path-segments');
+    expect(filtered).toEqual([
       expect.objectContaining({
         code: 'must-use-normalized-paths-without-empty-path-segments',
         message: 'Empty path segments are not allowed',
@@ -14,11 +15,12 @@ describe('MUST use normalized paths without empty path segments and trailing sla
       }),
     ]);
   });
-  test('Detect path with trailing slash', async () => {
+  test('should report error when path has trailing slash', async () => {
     const openApi = await loadOpenApiSpec('base-openapi.yml');
-    openApi.paths['/foo/'] = { ...openApi.paths['/example'] };
+    openApi.paths['/v2/foo/'] = { ...openApi.paths['/v2/example'] };
     const result = await lint(openApi);
-    expect(result).toEqual([
+    const filtered = result.filter((r) => r.code === 'must-use-normalized-paths-without-trailing-slash');
+    expect(filtered).toEqual([
       expect.objectContaining({
         code: 'must-use-normalized-paths-without-trailing-slash',
         message: 'Path with trailing slash is not allowed',

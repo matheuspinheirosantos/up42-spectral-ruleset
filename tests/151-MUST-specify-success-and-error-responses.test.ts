@@ -2,9 +2,9 @@ import { DiagnosticSeverity } from '@stoplight/types';
 import { loadOpenApiSpec, lint } from './helpers';
 
 describe('MUST specify success and error responses [151]', () => {
-  test('Detect default response is missing', async () => {
+  test('should report error when default response is missing', async () => {
     const openApi = await loadOpenApiSpec('base-openapi.yml');
-    delete openApi.paths['/example'].get.responses.default;
+    delete openApi.paths['/v2/example'].get.responses.default;
     const result = await lint(openApi);
     expect(result).toEqual([
       expect.objectContaining({
@@ -14,10 +14,10 @@ describe('MUST specify success and error responses [151]', () => {
       }),
     ]);
   });
-  test('Detect default response is not problem json', async () => {
+  test('should report error when default response is not problem+json', async () => {
     const openApi = await loadOpenApiSpec('base-openapi.yml');
-    openApi.paths['/example'].get.responses.default.content = {
-      'application/json': openApi.paths['/example'].get.responses.default.content['application/problem+json'],
+    openApi.paths['/v2/example'].get.responses.default.content = {
+      'application/json': openApi.paths['/v2/example'].get.responses.default.content['application/problem+json'],
     };
     const result = await lint(openApi);
     expect(result).toEqual([

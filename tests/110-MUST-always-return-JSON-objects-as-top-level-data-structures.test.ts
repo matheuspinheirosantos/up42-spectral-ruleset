@@ -3,13 +3,13 @@ import { lint, loadOpenApiSpec, OpenApiSpec } from './helpers';
 
 function addResponseContent(openApiSpec: OpenApiSpec, contentType: string): OpenApiSpec {
   const updatedSpec = { ...openApiSpec };
-  updatedSpec.paths['/example'] ??= {};
-  updatedSpec.paths['/example'].get ??= {};
-  updatedSpec.paths['/example'].get.responses ??= {};
-  updatedSpec.paths['/example'].get.responses['200'] ??= {};
-  updatedSpec.paths['/example'].get.responses['200'].content ??= {};
+  updatedSpec.paths['/v2/example'] ??= {};
+  updatedSpec.paths['/v2/example'].get ??= {};
+  updatedSpec.paths['/v2/example'].get.responses ??= {};
+  updatedSpec.paths['/v2/example'].get.responses['200'] ??= {};
+  updatedSpec.paths['/v2/example'].get.responses['200'].content ??= {};
 
-  updatedSpec.paths['/example'].get.responses['200'].content[contentType] = {
+  updatedSpec.paths['/v2/example'].get.responses['200'].content[contentType] = {
     schema: {
       type: 'array',
     },
@@ -19,7 +19,7 @@ function addResponseContent(openApiSpec: OpenApiSpec, contentType: string): Open
 }
 
 describe('MUST always return JSON objects as top-level data structures [110]', () => {
-  test('Validate json content type', async () => {
+  test('should report error when json response has array as top-level data structure', async () => {
     let openApiSpec = await loadOpenApiSpec('base-openapi.yml');
     openApiSpec = addResponseContent(openApiSpec, 'application/json');
 
@@ -33,7 +33,7 @@ describe('MUST always return JSON objects as top-level data structures [110]', (
     ]);
   });
 
-  test('Validate specific content type', async () => {
+  test('should report error when custom json content type has array as top-level data structure', async () => {
     let openApiSpec = await loadOpenApiSpec('base-openapi.yml');
     openApiSpec = addResponseContent(openApiSpec, 'application/x.zalando.cart+json;version=2');
 
@@ -47,7 +47,7 @@ describe('MUST always return JSON objects as top-level data structures [110]', (
     ]);
   });
 
-  test('Ignore non-JSON content types like PDF', async () => {
+  test('should ignore validation when content type is non-JSON', async () => {
     let openApiSpec = await loadOpenApiSpec('base-openapi.yml');
     openApiSpec = addResponseContent(openApiSpec, 'application/pdf');
 
@@ -61,7 +61,7 @@ describe('MUST always return JSON objects as top-level data structures [110]', (
     ]);
   });
 
-  test('Detect if top-level data structure does not have a type', async () => {
+  test('should report error when top-level data structure has no type', async () => {
     const openApi = await loadOpenApiSpec('base-openapi.yml');
     openApi.components.schemas.Example = {};
     const result = await lint(openApi);
@@ -73,7 +73,7 @@ describe('MUST always return JSON objects as top-level data structures [110]', (
       }),
     ]);
   });
-  test('Detect if top-level data structure is an array', async () => {
+  test('should report error when top-level data structure is an array', async () => {
     const openApi = await loadOpenApiSpec('base-openapi.yml');
     openApi.components.schemas.Example = {
       type: 'array',
@@ -87,7 +87,7 @@ describe('MUST always return JSON objects as top-level data structures [110]', (
       }),
     ]);
   });
-  test('Detect if top-level data structure is anyOf object or array', async () => {
+  test('should handle anyOf correctly when combining object and array types', async () => {
     const openApi = await loadOpenApiSpec('base-openapi.yml');
     openApi.components.schemas.Example = {
       description: 'fooooo',
@@ -118,7 +118,7 @@ describe('MUST always return JSON objects as top-level data structures [110]', (
       }),
     ]);
   });
-  test('Detect if top-level data structure is a map', async () => {
+  test('should report error when top-level data structure is a map', async () => {
     const openApi = await loadOpenApiSpec('base-openapi.yml');
     openApi.components.schemas.Example = {
       type: 'object',

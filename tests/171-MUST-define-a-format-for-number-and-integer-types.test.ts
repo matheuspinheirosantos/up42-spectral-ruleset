@@ -2,7 +2,7 @@ import { DiagnosticSeverity } from '@stoplight/types';
 import { loadOpenApiSpec, lint } from './helpers';
 
 describe('MUST define a format for number and integer types [171]', () => {
-  test('Assert number format wrong', async () => {
+  test('should report error when number property has invalid format', async () => {
     const openApi = await loadOpenApiSpec('base-openapi.yml');
     openApi.components.schemas.Example.properties.foo.properties.bar = { type: 'number', format: 'not-valid' };
 
@@ -16,7 +16,7 @@ describe('MUST define a format for number and integer types [171]', () => {
     ]);
   });
 
-  test('Assert integer format wrong', async () => {
+  test('should report error when integer property has invalid format', async () => {
     const openApi = await loadOpenApiSpec('base-openapi.yml');
     openApi.components.schemas.Example.properties.foo.properties.bar = { type: 'integer', format: 'not-valid' };
 
@@ -30,7 +30,7 @@ describe('MUST define a format for number and integer types [171]', () => {
     ]);
   });
 
-  test('Assert number format missing', async () => {
+  test('should report error when number property has no format specified', async () => {
     const openApi = await loadOpenApiSpec('base-openapi.yml');
     openApi.components.schemas.Example.properties.foo.properties.bar = { type: 'number' };
 
@@ -44,7 +44,7 @@ describe('MUST define a format for number and integer types [171]', () => {
     ]);
   });
 
-  test('Assert integer format missing', async () => {
+  test('should report error when integer property has no format specified', async () => {
     const openApi = await loadOpenApiSpec('base-openapi.yml');
     openApi.components.schemas.Example.properties.foo.properties.bar = { type: 'integer' };
 
@@ -58,7 +58,7 @@ describe('MUST define a format for number and integer types [171]', () => {
     ]);
   });
 
-  test('Assert number format valid', async () => {
+  test('should pass when numeric properties have valid formats', async () => {
     const openApi = await loadOpenApiSpec('base-openapi.yml');
     const result = await lint(openApi);
     expect(result).toEqual([]);
